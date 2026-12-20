@@ -1243,3 +1243,359 @@ a.hire-btn{
         flex-wrap: wrap;
     }
 }
+
+/* ---------- Ảnh đại diện + menu tài khoản ---------- */
+.navbar{
+    position: relative;
+}
+
+.auth{
+    align-items: center;
+}
+
+.avatar{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #ffb742;
+    color: #212529;
+    font-weight: 600;
+    font-size: 16px;
+    user-select: none;
+}
+
+.avatar img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-xl{
+    width: 120px;
+    height: 120px;
+    font-size: 48px;
+}
+
+.user-menu{
+    position: relative;
+}
+
+.user-btn{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 14px 4px 4px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 100px;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.user-btn:hover,
+.user-btn[aria-expanded="true"]{
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #383e45;
+}
+
+.user-btn .user-name{
+    font-size: 15px;
+    font-weight: 500;
+    max-width: 150px;
+}
+
+.user-dropdown{
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 50;
+    width: 340px;
+    padding: 12px;
+    background: #292b2e;
+    border: 1px solid #383e45;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.ud-card{
+    padding: 10px 12px 12px;
+    margin-bottom: 8px;
+    background: #212529;
+    border-radius: 10px;
+}
+
+.ud-head{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0 10px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.ud-head strong{
+    font-size: 17px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ud-card hr{
+    border: none;
+    border-top: 1px solid #383e45;
+}
+
+.ud-sub{
+    margin: 10px 0;
+    color: #ccc;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.ud-view{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #383e45;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.ud-view:hover{
+    background: #4a5159;
+}
+
+.ud-item{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.ud-item:hover{
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.ud-item > i{
+    color: #ccc;
+    font-size: 24px;
+}
+
+.ud-label{
+    flex: 1;
+}
+
+.ud-icon{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #383e45;
+}
+
+.ud-icon i{
+    font-size: 20px;
+    color: #ffb742;
+}
+
+/* ---------- Trang cá nhân ---------- */
+.p-wrap{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0 50px;
+}
+
+.p-head{
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.p-avatar-box{
+    position: relative;
+    flex-shrink: 0;
+}
+
+.p-cam{
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid #292b2e;
+    background: #ffb742;
+    color: #212529;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.p-cam:hover{
+    background: #fb8c00;
+}
+
+.p-cam:disabled{
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.p-id h2{
+    font-size: 26px;
+    margin-bottom: 4px;
+}
+
+.p-badges{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.p-badges:empty{
+    display: none;
+}
+
+.p-grid{
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.p-side{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.p-form{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.p-form label{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+.p-form input,
+.p-form select{
+    background: #212529;
+    color: #fff;
+    border: 1px solid #383e45;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 14px;
+}
+
+.p-form input:focus,
+.p-form select:focus{
+    border-color: #ffb742;
+}
+
+.p-form input:disabled{
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.p-form .hire-btn{
+    align-self: flex-start;
+    padding: 10px 30px;
+}
+
+.p-row{
+    display: flex;
+    gap: 12px;
+}
+
+.p-row label{
+    flex: 1;
+    min-width: 0;
+}
+
+.p-link{
+    text-decoration: none;
+}
+
+.p-order{
+    margin-top: 10px;
+    background: #212529;
+}
+
+@media screen and (max-width: 900px) {
+    .p-grid{
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 650px) {
+    .user-btn .user-name{
+        display: none;
+    }
+
+    .user-btn{
+        padding-right: 4px;
+    }
+
+    .user-menu{
+        position: static;
+    }
+
+    .user-dropdown{
+        left: 4vw;
+        right: 4vw;
+        width: auto;
+        top: calc(100% - 4px);
+    }
+
+    .p-wrap{
+        padding: 0 20px;
+    }
+
+    .p-head{
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .p-badges{
+        justify-content: center;
+    }
+
+    .p-row{
+        flex-direction: column;
+    }
+}
