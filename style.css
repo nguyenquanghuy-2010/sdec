@@ -846,3 +846,400 @@ footer .cols .news-col form button i{
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* ---------- Nút dạng liên kết + menu đang chọn ---------- */
+a.hire-btn{
+    display: inline-block;
+    text-decoration: none;
+    color: #000;
+}
+
+.navbar ul li a.active{
+    color: #ffb742;
+}
+
+/* ---------- Trang đặt vé ---------- */
+.ticket-app{
+    min-height: 200px;
+}
+
+.t-wrap{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 0 50px;
+    align-items: start;
+}
+
+.t-card{
+    background: #292b2e;
+    border: 1px solid #383e45;
+    border-radius: 12px;
+    padding: 26px;
+    color: #fff;
+}
+
+.t-card h3{
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.t-center{
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.t-center > i{
+    font-size: 42px;
+    color: #ffb742;
+    margin-bottom: 8px;
+}
+
+.t-muted{
+    color: #ccc;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.t-pad{
+    padding: 0 50px;
+}
+
+.t-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+.t-wide{
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 30px;
+}
+
+.hire-btn:disabled{
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.hire-btn:disabled:hover{
+    background: #ffb742;
+}
+
+.t-msg{
+    min-height: 20px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #ffb742;
+}
+
+.t-events{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.t-event{
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    border: 1px solid #383e45;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+.t-event:hover,
+.t-event:has(input:checked){
+    border-color: #ffb742;
+}
+
+.t-event.disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.t-event input{
+    margin-top: 4px;
+    accent-color: #ffb742;
+}
+
+.t-event-body{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.t-event-body small{
+    color: #ccc;
+    font-size: 13px;
+}
+
+.t-qty,
+.t-total{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    color: #ccc;
+}
+
+.t-total strong{
+    color: #ffb742;
+    font-size: 22px;
+}
+
+.t-stepper{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.t-stepper button{
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #383e45;
+    background: #212529;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.t-stepper button:hover{
+    border-color: #ffb742;
+}
+
+.t-stepper output{
+    min-width: 20px;
+    text-align: center;
+    color: #fff;
+    font-weight: 600;
+}
+
+.t-empty{
+    text-align: center;
+    padding: 40px 10px;
+}
+
+.t-empty i{
+    font-size: 56px;
+    color: #383e45;
+}
+
+.t-timer{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #212529;
+    color: #ccc;
+}
+
+.t-timer strong{
+    font-size: 32px;
+    font-variant-numeric: tabular-nums;
+    color: #ffb742;
+}
+
+.t-timer.urgent strong{
+    color: #ff6b6b;
+}
+
+.t-qr{
+    width: 240px;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    padding: 10px;
+    background: #fff;
+    border-radius: 10px;
+}
+
+.t-qr img,
+.t-qr svg{
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.t-warn{
+    margin: 14px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255, 107, 107, 0.12);
+    color: #ff9a9a;
+    font-size: 13px;
+}
+
+.t-details{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.t-row{
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.t-row dt{
+    color: #ccc;
+}
+
+.t-row dd{
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.t-copy{
+    background: transparent;
+    border: 1px solid #383e45;
+    color: #ffb742;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.t-copy:hover{
+    border-color: #ffb742;
+}
+
+.t-note{
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #ccc;
+}
+
+.t-danger{
+    color: #ff9a9a;
+    border-color: #ff9a9a;
+}
+
+.t-danger:hover{
+    background: #ff9a9a;
+    color: #212529;
+}
+
+.t-ticket{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px dashed #ffb742;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.t-ticket small{
+    color: #ccc;
+}
+
+.t-ticket code{
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #212529;
+    color: #ffb742;
+    letter-spacing: 1px;
+}
+
+.t-orders{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 50px;
+}
+
+.t-order{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: #292b2e;
+    border: 1px solid #383e45;
+    border-radius: 10px;
+    color: #fff;
+}
+
+.t-order-info{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.t-order-info small{
+    color: #ccc;
+    font-size: 12px;
+}
+
+.t-badge{
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #383e45;
+    color: #ccc;
+}
+
+.t-badge.pending{
+    background: rgba(255, 183, 66, 0.15);
+    color: #ffb742;
+}
+
+.t-badge.paid{
+    background: rgba(76, 175, 80, 0.18);
+    color: #7fd483;
+}
+
+@media screen and (max-width: 900px) {
+    .t-wrap{
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 650px) {
+    .t-wrap,
+    .t-orders,
+    .t-pad{
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .t-card{
+        padding: 20px;
+    }
+
+    .t-center{
+        margin: 0 20px;
+    }
+
+    .t-row{
+        grid-template-columns: 1fr auto;
+    }
+
+    .t-row dt{
+        grid-column: 1 / -1;
+        font-size: 12px;
+    }
+
+    .t-order{
+        flex-wrap: wrap;
+    }
+}

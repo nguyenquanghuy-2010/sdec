@@ -28,6 +28,7 @@ function viError(error) {
 function renderUser(session) {
     const user = session ? session.user : null;
     window.currentUser = user;
+    window.authReady = true;
     guestBtns.forEach(b => b.hidden = !!user);
     userNameEl.hidden = !user;
     logoutBtn.hidden = !user;
@@ -36,6 +37,8 @@ function renderUser(session) {
         userNameEl.textContent = meta.full_name || user.email;
         if (authModal.open) authModal.close();
     }
+    // Cho các trang khác (ví dụ trang đặt vé) biết trạng thái đăng nhập đã đổi
+    document.dispatchEvent(new CustomEvent('auth-changed', { detail: { user } }));
 }
 
 db.auth.getSession().then(({ data }) => renderUser(data.session));
