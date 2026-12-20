@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
@@ -23,8 +23,42 @@
         <div class="auth">
             <button class="ghost-btn" data-open="login">Đăng nhập</button>
             <button class="hire-btn" data-open="register">Đăng ký</button>
-            <span class="user-name" id="userName" hidden></span>
-            <button class="ghost-btn" id="logoutBtn" type="button" hidden>Đăng xuất</button>
+            <div class="user-menu" id="userMenu" hidden>
+                <button class="user-btn" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
+                    <span class="avatar" id="navAvatar"></span>
+                    <span class="user-name" id="userName"></span>
+                </button>
+                <div class="user-dropdown" id="userDropdown" hidden>
+                    <div class="ud-card">
+                        <a class="ud-head" href="profile.html">
+                            <span class="avatar" id="ddAvatar"></span>
+                            <strong id="ddName"></strong>
+                        </a>
+                        <hr>
+                        <p class="ud-sub" id="ddSub"></p>
+                        <a class="ud-view" href="profile.html"><i class='bx bx-user-circle'></i> Xem trang cá nhân</a>
+                    </div>
+                    <a class="ud-item" href="profile.html#settings">
+                        <span class="ud-icon"><i class='bx bx-cog'></i></span>
+                        <span class="ud-label">Cài đặt tài khoản</span>
+                        <i class='bx bx-chevron-right'></i>
+                    </a>
+                    <a class="ud-item" href="book-tickets-online.html">
+                        <span class="ud-icon"><i class='bx bx-purchase-tag-alt'></i></span>
+                        <span class="ud-label">Vé của tôi</span>
+                        <i class='bx bx-chevron-right'></i>
+                    </a>
+                    <a class="ud-item" href="https://www.facebook.com/sdec.thptsd" target="_blank" rel="noopener">
+                        <span class="ud-icon"><i class='bx bx-help-circle'></i></span>
+                        <span class="ud-label">Trợ giúp và hỗ trợ</span>
+                        <i class='bx bx-chevron-right'></i>
+                    </a>
+                    <button class="ud-item" id="logoutBtn" type="button">
+                        <span class="ud-icon"><i class='bx bx-log-out'></i></span>
+                        <span class="ud-label">Đăng xuất</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
