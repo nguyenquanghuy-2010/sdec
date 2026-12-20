@@ -232,7 +232,7 @@
         </form>
     </dialog>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script src="supabase-config.js"></script>
     <script>
         // ====== Chỉnh danh sách trường / khối tại đây ======
@@ -265,6 +265,8 @@
         }
         document.querySelectorAll('input[name="role"]').forEach(r => r.addEventListener('change', updateStudentFields));
         updateStudentFields();
+        // Sau khi form bị reset (đăng ký xong), ẩn lại các ô dành cho học sinh
+        document.getElementById('registerForm').addEventListener('reset', () => setTimeout(updateStudentFields));
 
         // ====== Cửa sổ đăng nhập / đăng ký ======
         const modal = document.getElementById('authModal');

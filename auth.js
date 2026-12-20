@@ -1,5 +1,6 @@
 // Kết nối form đăng nhập / đăng ký với Supabase Auth.
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Chỉ lấy phần gốc (https://xxxx.supabase.co), bỏ đường dẫn thừa nếu lỡ dán dư
+const db = window.supabase.createClient(new URL(SUPABASE_URL.trim()).origin, SUPABASE_ANON_KEY.trim());
 window.currentUser = null;
 
 const authModal = document.getElementById('authModal');
