@@ -8,6 +8,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 const guestBtns = document.querySelectorAll('.auth [data-open]');
 
 function viError(error) {
+    console.error('Supabase error:', error); // Mở F12 -> Console để xem chi tiết
     const code = error && (error.code || '');
     const msg = (error && error.message) || '';
     if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'Email hoặc mật khẩu không đúng.';
@@ -15,8 +16,12 @@ function viError(error) {
     if (code === 'user_already_exists' || /already registered/i.test(msg)) return 'Email này đã được đăng ký.';
     if (code === 'weak_password' || /password/i.test(msg)) return 'Mật khẩu chưa đủ mạnh (cần ít nhất 16 ký tự).';
     if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || /rate limit/i.test(msg)) return 'Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.';
+    if (code === 'email_address_not_authorized' || /error sending|sending .*email/i.test(msg)) return 'Không gửi được email xác nhận. Vui lòng liên hệ quản trị viên CLB.';
+    if (/database error/i.test(msg)) return 'Lỗi cơ sở dữ liệu khi tạo tài khoản. Vui lòng liên hệ quản trị viên CLB.';
+    if (code === 'signup_disabled') return 'Hiện chưa mở đăng ký tài khoản mới.';
+    if (/invalid api key|apikey/i.test(msg)) return 'Cấu hình kết nối chưa đúng (khóa API).';
     if (/fetch|network/i.test(msg)) return 'Không kết nối được máy chủ, hãy kiểm tra mạng.';
-    return 'Có lỗi xảy ra, vui lòng thử lại.';
+    return 'Có lỗi xảy ra (' + (code || (error && error.status) || 'không rõ mã') + '). Vui lòng thử lại.';
 }
 
 function renderUser(session) {
