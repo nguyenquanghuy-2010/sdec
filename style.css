@@ -1,0 +1,848 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+html{
+    scroll-behavior: smooth;
+}
+
+body{
+    min-height: 100vh;
+    background: #212529;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible{
+    outline: 2px solid #ffb742;
+    outline-offset: 2px;
+}
+
+/* ---------- Navbar ---------- */
+.navbar{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+    padding: 0 50px;
+}
+
+.navbar h2{
+    color: #ffb742;
+    font-weight: 600;
+}
+
+.navbar ul{
+    display: flex;
+}
+
+.navbar ul li{
+    list-style: none;
+}
+
+.navbar ul li a{
+    text-decoration: none;
+    color: #fff;
+    font-size: 16px;
+    margin-right: 25px;
+    transition: color 0.3s ease;
+}
+
+.navbar ul li:hover a{
+    color: #ffb742;
+}
+
+.navbar ul li:last-child a{
+    margin: 0;
+}
+
+.auth{
+    display: flex;
+    gap: 10px;
+}
+
+.hire-btn{
+    background: #ffb742;
+    padding: 6px 30px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+}
+
+.hire-btn:hover{
+    background: #fb8c00;
+}
+
+.ghost-btn{
+    background: transparent;
+    color: #ffb742;
+    padding: 6px 24px;
+    border: 1px solid #ffb742;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.ghost-btn:hover{
+    background: #ffb742;
+    color: #212529;
+}
+
+/* ---------- Hero ---------- */
+.main{
+    height: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.main h4{
+    font-size: 32px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.main h4 span{
+    color: #ffb742;
+    text-decoration: underline;
+}
+
+.main p.title{
+    font-size: 44px;
+    font-weight: 600;
+    color: #fff;
+    margin-top: 8px;
+}
+
+.main p.subtitle{
+    font-size: 16px;
+    color: #ccc;
+    margin-top: 20px;
+}
+
+.subtitle a{
+    text-decoration: underline;
+    color: #ffffff;
+    transition: color 0.3s ease;
+}
+
+.subtitle a:hover {
+    color: #ffb742;
+    text-decoration-color: #00bfff;
+}
+
+.main img{
+    width: 200px;
+    height: 200px;
+    margin-top: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* ---------- Số liệu ---------- */
+.guarantee{
+    margin-top: 50px;
+    padding: 0 50px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 24px;
+}
+
+.guarantee .item{
+    background: #292b2e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 100px;
+    width: 100%;
+    border-radius: 10px;
+    padding: 0 30px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.guarantee .item:hover{
+    border-color: #ffb742;
+}
+
+.guarantee .item .icon{
+    width: 46px;
+    height: 46px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+}
+
+.guarantee .item:hover .icon{
+    background-color: #ffb742;
+}
+
+.guarantee .item .icon i{
+    font-size: 30px;
+}
+
+.guarantee .item .info{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.guarantee .item .info h3{
+    color: #ffb742;
+    font-size: 28px;
+}
+
+.guarantee .item .info p{
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.guarantee .item > i{
+    color: #fff;
+    font-size: 30px;
+    transition: color 0.3s ease;
+}
+
+.guarantee .item:hover > i{
+    color: #ffb742;
+}
+
+.seprator{
+    margin: 50px 50px 30px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.08);
+    display: inline-block;
+    color: #ffb742;
+    border-radius: 12px;
+    scroll-margin-top: 20px;
+}
+
+/* ---------- Giới thiệu ---------- */
+.about{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 80px;
+    padding: 0 50px;
+}
+
+.about img{
+    width: 280px;
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.about .info h3{
+    color: #fff;
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.about .info p{
+    color: #ccc;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 70ch;
+}
+
+.about .info p + p{
+    margin-top: 12px;
+}
+
+.about .info button{
+    margin-top: 30px;
+}
+
+/* ---------- Hoạt động ---------- */
+.activities{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+    padding: 0 50px;
+}
+
+.activities .left{
+    flex: 1;
+}
+
+.activities .left .info h3{
+    color: #fff;
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.activities .left .info p{
+    color: #ccc;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.activities .left button{
+    margin-top: 30px;
+}
+
+.activities .right{
+    flex: 1.3;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.activities .card{
+    background: #292b2e;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 22px;
+    transition: border-color 0.3s ease;
+}
+
+.activities .card:hover{
+    border-color: #ffb742;
+}
+
+.activities .card i{
+    font-size: 32px;
+    color: #ffb742;
+}
+
+.activities .card h4{
+    color: #fff;
+    margin: 10px 0 6px;
+}
+
+.activities .card p{
+    color: #ccc;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ---------- Footer ---------- */
+footer{
+    position: relative;
+    background: #1c1c1c;
+    padding: 110px 50px 40px;
+    margin-top: 120px;
+}
+
+footer .start{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: absolute;
+    background-color: #ffb742;
+    padding: 30px 40px;
+    border-radius: 15px;
+    width: 70%;
+    top: 0;
+    left: 15%;
+    transform: translateY(-50%);
+}
+
+footer .start p{
+    font-size: 13px;
+    width: 40%;
+}
+
+footer .start button{
+    background: transparent;
+    border: 1px solid #000;
+    cursor: pointer;
+    padding: 8px 20px;
+    border-radius: 100px;
+    transition: all 0.3s ease;
+}
+
+footer .start button:hover{
+    background-color: #fff;
+    border-color: #fff;
+}
+
+footer .cols{
+    display: flex;
+    align-items: start;
+}
+
+footer .cols .about-col{
+    flex: 3;
+}
+
+footer .cols .about-col h3{
+    color: #ffb742;
+    margin-bottom: 20px;
+}
+
+footer .cols .about-col p{
+    color: #ccc;
+    font-size: 13px;
+}
+
+footer .cols .links-col{
+    flex: 3;
+}
+
+footer .cols .links-col h4, footer .cols .news-col h4{
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+footer .cols .links-col a{
+    display: block;
+    text-decoration: none;
+    color: #7b7b7b;
+    font-size: 14px;
+    line-height: 26px;
+    transition: color 0.3s ease;
+}
+
+footer .cols .links-col a:hover{
+    color: #ffb742;
+}
+
+footer .cols .news-col{
+    flex: 3;
+}
+
+footer .cols .news-col p{
+    color: #7b7b7b;
+    font-size: 15px;
+}
+
+footer .cols .news-col form{
+    width: 100%;
+    margin-top: 20px;
+    position: relative;
+}
+
+footer .cols .news-col form input{
+    width: 100%;
+    background: #212529;
+    color: #fff;
+    border: none;
+    padding: 13px 58px 13px 16px;
+    border-radius: 100px;
+    font-weight: 400;
+    font-size: 13px;
+}
+
+footer .cols .news-col form button{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    background: #ffb742;
+    border: none;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    right: 0;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+footer .cols .news-col form button:hover{
+    background-color: #fb8c00;
+}
+
+footer .cols .news-col form button i{
+    font-size: 26px;
+}
+
+/* ---------- Đăng nhập / Đăng ký ---------- */
+.auth-modal{
+    margin: auto;
+    width: min(420px, 92vw);
+    background: #292b2e;
+    color: #fff;
+    border: 1px solid #383e45;
+    border-radius: 14px;
+    padding: 28px;
+}
+
+.auth-modal::backdrop{
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.auth-modal .close{
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    background: none;
+    border: none;
+    color: #ccc;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.auth-modal .close:hover{
+    color: #ffb742;
+}
+
+.auth-modal .tabs{
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    padding-right: 20px;
+}
+
+.auth-modal .tabs button{
+    flex: 1;
+    padding: 8px;
+    background: transparent;
+    color: #ccc;
+    border: 1px solid #383e45;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.auth-modal .tabs button.active{
+    background: #ffb742;
+    border-color: #ffb742;
+    color: #212529;
+    font-weight: 600;
+}
+
+.auth-form{
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.auth-form.active{
+    display: flex;
+}
+
+.auth-form label{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+.auth-form input{
+    background: #212529;
+    color: #fff;
+    border: 1px solid #383e45;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 14px;
+}
+
+.auth-form input:focus{
+    border-color: #ffb742;
+}
+
+.auth-form .msg{
+    min-height: 18px;
+    font-size: 13px;
+    color: #ffb742;
+}
+
+.auth-form .hire-btn{
+    padding: 10px 30px;
+}
+
+.auth-form .switch{
+    text-align: center;
+    font-size: 13px;
+    color: #ccc;
+}
+
+.auth-form .switch a{
+    color: #ffb742;
+}
+
+/* ---------- Responsive ---------- */
+@media screen and (max-width: 1100px) {
+    .guarantee{
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .guarantee .item{
+        flex-basis: 49%;
+    }
+
+    .activities .left .info h3{
+        font-size: 22px;
+    }
+
+    footer .start{
+        width: 90%;
+        left: 5%;
+    }
+
+    footer .cols{
+        flex-wrap: wrap;
+    }
+
+    footer .cols .about-col,
+    footer .cols .links-col,
+    footer .cols .news-col{
+        flex-basis: 50%;
+    }
+}
+
+@media screen and (max-width: 780px) {
+    .navbar{
+        padding: 0 20px;
+    }
+
+    .main h4{
+        font-size: 24px;
+    }
+
+    .main p.title{
+        font-size: 36px;
+    }
+
+    .main p.subtitle{
+        font-size: 14px;
+    }
+
+    .guarantee .item{
+        flex-basis: 100%;
+    }
+
+    .about{
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .activities{
+        flex-wrap: wrap;
+    }
+
+    .activities .left,
+    .activities .right{
+        flex-basis: 100%;
+    }
+}
+
+@media screen and (max-width: 650px) {
+    .navbar{
+        height: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 20px;
+    }
+
+    .navbar h2{
+        display: none;
+    }
+
+    .navbar ul{
+        order: 2;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .navbar ul li a{
+        font-size: 14px;
+        margin-right: 16px;
+    }
+
+    .hire-btn, .ghost-btn{
+        font-size: 14px;
+        padding: 6px 20px;
+    }
+
+    .main{
+        margin-top: 30px;
+        height: 380px;
+        justify-content: start;
+    }
+
+    .main h4{
+        font-size: 20px;
+    }
+
+    .main p.title{
+        font-size: 28px;
+    }
+
+    .main p.subtitle{
+        font-size: 12px;
+    }
+
+    .main img{
+        margin-top: 40px;
+        width: 150px;
+        height: 150px;
+    }
+
+    .seprator{
+        margin: 40px 20px 24px;
+    }
+
+    .guarantee, .about, .activities{
+        padding: 0 20px;
+    }
+
+    .about .info h3{
+        font-size: 24px;
+    }
+
+    .activities .right{
+        grid-template-columns: 1fr;
+    }
+
+    footer{
+        padding: 110px 20px 40px;
+    }
+
+    footer .start{
+        padding: 24px 20px;
+    }
+
+    footer .start p{
+        display: none;
+    }
+
+    footer .cols .about-col{
+        flex-basis: 100%;
+        margin-bottom: 40px;
+    }
+
+    footer .cols .links-col{
+        flex-basis: 100%;
+        margin-bottom: 20px;
+    }
+
+    footer .cols .news-col{
+        flex-basis: 100%;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .main p.title{
+        font-size: 20px;
+    }
+
+    .main p.subtitle{
+        font-size: 11px;
+    }
+
+    .guarantee .item .info h3{
+        font-size: 20px;
+    }
+
+    .guarantee .item .info p{
+        font-size: 12px;
+    }
+}
+
+/* ---------- Form đăng ký: trường, lớp, vai trò ---------- */
+.auth-form .row{
+    display: flex;
+    gap: 12px;
+}
+
+.auth-form .row label{
+    flex: 1;
+    min-width: 0;
+}
+
+.auth-form select{
+    background: #212529;
+    color: #fff;
+    border: 1px solid #383e45;
+    border-radius: 8px;
+    padding: 11px 10px;
+    font-size: 14px;
+}
+
+.auth-form select:focus{
+    border-color: #ffb742;
+}
+
+.auth-form fieldset{
+    border: 1px solid #383e45;
+    border-radius: 8px;
+    padding: 10px 14px 12px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.auth-form legend{
+    padding: 0 6px;
+    font-size: 14px;
+    color: #ccc;
+}
+
+.auth-form label.check{
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.auth-form label.check input{
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    accent-color: #ffb742;
+}
+
+.auth-modal{
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+@media screen and (max-width: 480px) {
+    .auth-form .row{
+        flex-direction: column;
+    }
+
+    .auth-form fieldset{
+        grid-template-columns: 1fr;
+    }
+}
+
+#studentFields{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#studentFields.hidden{
+    display: none;
+}
+
+[hidden]{
+    display: none !important;
+}
+
+.navbar .user-name{
+    color: #fff;
+    font-size: 15px;
+    align-self: center;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
