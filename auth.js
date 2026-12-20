@@ -1,12 +1,23 @@
-// Kết nối form đăng nhập / đăng ký với Supabase Auth.
+// Kết nối form đăng nhập / đăng ký với Supabase Auth + menu tài khoản (ảnh đại diện) trên thanh menu.
 // Chỉ lấy phần gốc (https://xxxx.supabase.co), bỏ đường dẫn thừa nếu lỡ dán dư
 const db = window.supabase.createClient(new URL(SUPABASE_URL.trim()).origin, SUPABASE_ANON_KEY.trim());
 window.currentUser = null;
+window.currentProfile = null;
 
 const authModal = document.getElementById('authModal');
-const userNameEl = document.getElementById('userName');
-const logoutBtn = document.getElementById('logoutBtn');
 const guestBtns = document.querySelectorAll('.auth [data-open]');
+const userMenu = document.getElementById('userMenu');
+const userBtn = document.getElementById('userBtn');
+const userDropdown = document.getElementById('userDropdown');
+const logoutBtn = document.getElementById('logoutBtn');
+
+const ROLE_LABEL = {
+    'member-student': 'Học sinh (thành viên)',
+    student: 'Học sinh',
+    parent: 'Phụ huynh',
+    teacher: 'Giáo viên',
+    visitor: 'Khách tham quan'
+};
 
 function viError(error) {
     console.error('Supabase error:', error); // Mở F12 -> Console để xem chi tiết
@@ -15,6 +26,8 @@ function viError(error) {
     if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'Email hoặc mật khẩu không đúng.';
     if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return 'Bạn chưa xác nhận email. Hãy kiểm tra hộp thư.';
     if (code === 'user_already_exists' || /already registered/i.test(msg)) return 'Email này đã được đăng ký.';
+    if (code === 'same_password') return 'Mật khẩu mới phải khác mật khẩu hiện tại.';
+    if (code === 'reauthentication_needed') return 'Vì lý do bảo mật, hãy đăng xuất, đăng nhập lại rồi đổi mật khẩu.';
     if (code === 'weak_password' || /password/i.test(msg)) return 'Mật khẩu chưa đủ mạnh (cần ít nhất 16 ký tự).';
     if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || /rate limit/i.test(msg)) return 'Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.';
     if (code === 'email_address_not_authorized' || /error sending|sending .*email/i.test(msg)) return 'Không gửi được email xác nhận. Vui lòng liên hệ quản trị viên CLB.';
@@ -24,28 +37,110 @@ function viError(error) {
     if (/fetch|network/i.test(msg)) return 'Không kết nối được máy chủ, hãy kiểm tra mạng.';
     return 'Có lỗi xảy ra (' + (code || (error && error.status) || 'không rõ mã') + '). Vui lòng thử lại.';
 }
+window.viError = viError;
 
+/* ---------- Ảnh đại diện + thông tin hiển thị ---------- */
+function avatarUrl(uid, v) {
+    if (!v) return '';
+    return db.storage.from('avatars').getPublicUrl(uid + '/avatar.jpg').data.publicUrl + '?v=' + v;
+}
+
+// Chữ cái cuối cùng của tên (tên riêng trong tiếng Việt), dùng khi chưa có ảnh
+function initialOf(name) {
+    const last = String(name || '').trim().split(/\s+/).pop() || '?';
+    return Array.from(last)[0].toUpperCase();
+}
+
+function setAvatar(el, name, uid, v) {
+    if (!el) return;
+    el.textContent = '';
+    const url = avatarUrl(uid, v);
+    if (!url) { el.textContent = initialOf(name); return; }
+    const img = new Image();
+    img.alt = '';
+    img.onerror = () => { el.textContent = initialOf(name); };
+    img.src = url;
+    el.appendChild(img);
+}
+
+function profileSubtitle(p) {
+    if (p && p.school && (p.role === 'member-student' || p.role === 'student')) {
+        return (p.class_name ? 'Lớp ' + p.class_name + ' - ' : '') + p.school;
+    }
+    return (p && ROLE_LABEL[p.role]) || '';
+}
+
+Object.assign(window, { setAvatar, profileSubtitle, ROLE_LABEL });
+
+function renderMenu() {
+    const user = window.currentUser;
+    if (!user) return;
+    const p = window.currentProfile;
+    const meta = user.user_metadata || {};
+    const name = (p && p.full_name) || meta.full_name || user.email;
+    document.getElementById('userName').textContent = name;
+    document.getElementById('ddName').textContent = name;
+    document.getElementById('ddSub').textContent = profileSubtitle(p) || user.email;
+    setAvatar(document.getElementById('navAvatar'), name, user.id, p && p.avatar_v);
+    setAvatar(document.getElementById('ddAvatar'), name, user.id, p && p.avatar_v);
+}
+
+// Tải (hoặc tải lại) hồ sơ của người đang đăng nhập
+window.refreshProfile = async function () {
+    const user = window.currentUser;
+    if (!user) return null;
+    const { data, error } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    if (error) { console.error('Profile error:', error); return null; }
+    if (!window.currentUser || window.currentUser.id !== user.id) return null;
+    window.currentProfile = data;
+    renderMenu();
+    document.dispatchEvent(new CustomEvent('profile-changed', { detail: { profile: data } }));
+    return data;
+};
+
+/* ---------- Menu thả xuống ---------- */
+function toggleMenu(open) {
+    const willOpen = typeof open === 'boolean' ? open : userDropdown.hidden;
+    userDropdown.hidden = !willOpen;
+    userBtn.setAttribute('aria-expanded', String(willOpen));
+}
+
+userBtn.addEventListener('click', e => { e.stopPropagation(); toggleMenu(); });
+document.addEventListener('click', e => { if (!userMenu.contains(e.target)) toggleMenu(false); });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !userDropdown.hidden) { toggleMenu(false); userBtn.focus(); }
+});
+
+logoutBtn.addEventListener('click', async () => {
+    toggleMenu(false);
+    await db.auth.signOut();
+});
+
+/* ---------- Trạng thái đăng nhập ---------- */
 function renderUser(session) {
     const user = session ? session.user : null;
+    const previousId = window.currentUser ? window.currentUser.id : null;
     window.currentUser = user;
     window.authReady = true;
     guestBtns.forEach(b => b.hidden = !!user);
-    userNameEl.hidden = !user;
-    logoutBtn.hidden = !user;
+    userMenu.hidden = !user;
     if (user) {
-        const meta = user.user_metadata || {};
-        userNameEl.textContent = meta.full_name || user.email;
+        if (previousId !== user.id) window.currentProfile = null;
+        renderMenu();
+        if (!window.currentProfile) window.refreshProfile();
         if (authModal.open) authModal.close();
+    } else {
+        window.currentProfile = null;
+        toggleMenu(false);
     }
-    // Cho các trang khác (ví dụ trang đặt vé) biết trạng thái đăng nhập đã đổi
+    // Cho các trang khác (đặt vé, trang cá nhân) biết trạng thái đăng nhập đã đổi
     document.dispatchEvent(new CustomEvent('auth-changed', { detail: { user } }));
 }
 
 db.auth.getSession().then(({ data }) => renderUser(data.session));
 db.auth.onAuthStateChange((_event, session) => renderUser(session));
 
-logoutBtn.addEventListener('click', () => db.auth.signOut());
-
+/* ---------- Đăng nhập / Đăng ký ---------- */
 async function handleLogin(form, msg) {
     const { error } = await db.auth.signInWithPassword({
         email: form.email.value.trim(),
