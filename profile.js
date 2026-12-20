@@ -45,7 +45,7 @@
     /* ---------- hiển thị ---------- */
     function badges(p) {
         const out = [];
-        if (p.is_verified_member) out.push('<span class="t-badge paid">Thành viên đã xác nhận</span>');
+        if (p.is_verified_member) out.push('<span class="t-badge paid">Đã xác nhận là thành viên clb</span>');
         else if (p.role === 'member-student') out.push('<span class="t-badge pending">Đang chờ xác nhận thành viên</span>');
         return out.join('');
     }
