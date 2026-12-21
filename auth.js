@@ -177,6 +177,32 @@ if (registerPassword) {
         '.password-rules [data-rule]'
     );
 
+registerPassword.addEventListener('input', () => {
+    const value = registerPassword.value;
+    const checks = passwordChecks(value);
+
+    let score = 0;
+
+    ruleElements.forEach(element => {
+        const key = element.dataset.rule;
+        const valid = checks[key];
+
+        element.classList.toggle('valid', valid);
+
+        const originalText = {
+            length: 'Ít nhất 16 ký tự',
+            uppercase: 'Có chữ in hoa (A-Z)',
+            lowercase: 'Có chữ thường (a-z)',
+            number: 'Có chữ số (0-9)',
+            special: 'Có ký tự đặc biệt (!@#$...)'
+        };
+
+        element.textContent =
+            (valid ? '✓ ' : '○ ') + originalText[key];
+
+        if (valid) score++;
+    });
+
     const labels = [
         'Rất yếu',
         'Yếu',
@@ -193,24 +219,19 @@ if (registerPassword) {
         '#16a34a'
     ];
 
-    registerPassword.addEventListener('input', () => {
-        const value = registerPassword.value;
-        const checks = passwordChecks(value);
+    meter.forEach((bar, index) => {
+        bar.style.background =
+            index < score ? colors[score - 1] : '#383e45';
+    });
 
-        let score = 0;
+    strengthText.textContent = value
+        ? 'Độ mạnh: ' + labels[score - 1]
+        : 'Độ mạnh mật khẩu';
 
-        ruleElements.forEach(element => {
-            const key = element.dataset.rule;
-            const valid = checks[key];
+    strengthText.style.color =
+        value ? colors[score - 1] : '#ccc';
+});
 
-            element.classList.toggle('valid', valid);
-
-            element.textContent =
-                (valid ? '✓ ' : '○ ') +
-                element.textContent.substring(2);
-
-            if (valid) score++;
-        });
 
         meter.forEach((bar, index) => {
             bar.style.background =
