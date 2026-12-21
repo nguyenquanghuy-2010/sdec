@@ -1778,3 +1778,53 @@ a.hire-btn{
         padding: 0 20px;
     }
 }
+
+/* ---------- Trang gửi yêu cầu tham gia CLB ---------- */
+.j-card{
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.j-card .p-form{
+    margin-top: 18px;
+}
+
+.p-form input[readonly]{
+    opacity: 0.8;
+    cursor: default;
+}
+
+.p-form label.j-confirm{
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #383e45;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.p-form label.j-confirm:has(input:checked){
+    border-color: #ffb742;
+}
+
+.p-form label.j-confirm input{
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    accent-color: #ffb742;
+}
+
+.j-link{
+    color: #ffb742;
+}
+
+.j-sum{
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: #212529;
+    border-radius: 10px;
+    text-align: left;
+}
