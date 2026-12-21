@@ -150,9 +150,96 @@ async function handleLogin(form, msg) {
     form.reset();
 }
 
+function passwordChecks(value) {
+    return {
+        length: value.length >= 16,
+        uppercase: /[A-Z]/.test(value),
+        lowercase: /[a-z]/.test(value),
+        number: /[0-9]/.test(value),
+        special: /[^A-Za-z0-9\s]/.test(value)
+    };
+}
+
+const registerPassword = document.getElementById(
+    'registerPassword'
+);
+
+if (registerPassword) {
+    const meter = document.querySelectorAll(
+        '.strength-meter span'
+    );
+
+    const strengthText = document.getElementById(
+        'strengthText'
+    );
+
+    const ruleElements = document.querySelectorAll(
+        '.password-rules [data-rule]'
+    );
+
+    const labels = [
+        'Rất yếu',
+        'Yếu',
+        'Trung bình',
+        'Khá',
+        'Mạnh'
+    ];
+
+    const colors = [
+        '#ef4444',
+        '#f97316',
+        '#eab308',
+        '#22c55e',
+        '#16a34a'
+    ];
+
+    registerPassword.addEventListener('input', () => {
+        const value = registerPassword.value;
+        const checks = passwordChecks(value);
+
+        let score = 0;
+
+        ruleElements.forEach(element => {
+            const key = element.dataset.rule;
+            const valid = checks[key];
+
+            element.classList.toggle('valid', valid);
+
+            element.textContent =
+                (valid ? '✓ ' : '○ ') +
+                element.textContent.substring(2);
+
+            if (valid) score++;
+        });
+
+        meter.forEach((bar, index) => {
+            bar.style.background =
+                index < score ? colors[score - 1] : '#383e45';
+        });
+
+        strengthText.textContent = value
+            ? 'Độ mạnh: ' + labels[score - 1]
+            : 'Độ mạnh mật khẩu';
+
+        strengthText.style.color = value
+            ? colors[score - 1]
+            : '#ccc';
+    });
+}
+
 async function handleRegister(form, msg) {
-    if (form.password.value.length < 16) {
-        msg.textContent = 'Mật khẩu phải có ít nhất 16 ký tự.';
+
+    const password = form.password.value;
+    const checks = passwordChecks(password);
+
+    if (!Object.values(checks).every(Boolean)) {
+        msg.textContent =
+            'Mật khẩu chưa đáp ứng đủ các yêu cầu bảo mật.';
+        return;
+    }
+
+    if (password !== form.confirm.value) {
+        msg.textContent = 'Mật khẩu nhập lại chưa khớp.';
         return;
     }
     if (form.password.value !== form.confirm.value) {
