@@ -1828,3 +1828,55 @@ a.hire-btn{
     border-radius: 10px;
     text-align: left;
 }
+
+
+/* ---------- Password Strength ---------- */
+
+.password-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: -5px;
+}
+
+.strength-meter {
+    display: flex;
+    gap: 5px;
+}
+
+.strength-meter span {
+    flex: 1;
+    height: 5px;
+    border-radius: 10px;
+    background: #383e45;
+    transition: background 0.25s ease;
+}
+
+#strengthText {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ccc;
+}
+
+.password-rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+}
+
+.password-rules p {
+    font-size: 12px;
+    color: #999;
+    margin: 0;
+    transition: color 0.2s;
+}
+
+.password-rules p.valid {
+    color: #22c55e;
+}
+
+@media screen and (max-width: 480px) {
+    .password-rules {
+        grid-template-columns: 1fr;
+    }
+}
