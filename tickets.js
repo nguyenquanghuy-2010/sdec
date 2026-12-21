@@ -21,6 +21,20 @@
     const MANAGER_POSITIONS = ['Chủ tịch', 'Phó chủ tịch', 'Trưởng ban truyền thông',
         'Trưởng ban tổ chức', 'Phó ban truyền thông', 'Phó ban tổ chức'];
     let mProfile = null, mEvents = [], mBuyers = [], mSelected = null, mFilter = 'paid';
+    let mSort = { key: 'time', dir: 1 };   // 'time' = thứ tự đặt vé (mặc định)
+
+    // Các cột của bảng người mua (giống bảng danh sách vé của CLB)
+    const nameKey = n => { const w = String(n || '').trim().split(/\s+/); return w.pop() + ' ' + w.join(' '); }; // sắp theo tên riêng
+    const BUYER_COLS = [
+        { key: 'name',   label: 'Họ Tên',          get: b => b.full_name, sort: b => nameKey(b.full_name) },
+        { key: 'email',  label: 'Email',           get: b => b.email },
+        { key: 'school', label: 'Trường',          get: b => b.school || '', hl: true },
+        { key: 'class',  label: 'Lớp',             get: b => b.class_name || '' },
+        { key: 'amount', label: 'Số Tiền (đồng)',  get: b => b.amount, num: true, hl: true },
+        { key: 'qty',    label: 'Số vé',           get: b => b.quantity }
+    ];
+    const STATUS_COL = { key: 'status', label: 'Trạng thái', get: b => LABEL[buyerStatus(b)] || buyerStatus(b) };
+    const buyerCols = () => (mFilter === 'paid' ? BUYER_COLS : BUYER_COLS.concat(STATUS_COL));
 
     /* ---------- tiện ích ---------- */
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -465,6 +479,20 @@
         return mFilter === 'all' || (mFilter === 'paid' ? s === 'paid' : s === 'pending');
     });
 
+    function sortedBuyers() {
+        const rows = visibleBuyers().slice();
+        const col = buyerCols().find(c => c.key === mSort.key);
+        if (!col) return rows; // giữ nguyên thứ tự đặt vé
+        const val = b => (col.sort || col.get)(b);
+        rows.sort((a, b) => {
+            const x = val(a), y = val(b);
+            const r = typeof x === 'number' ? x - y
+                : String(x).localeCompare(String(y), 'vi', { numeric: true, sensitivity: 'base' });
+            return r * mSort.dir;
+        });
+        return rows;
+    }
+
     function renderBuyers() {
         const box = $('buyersArea');
         if (!box) return;
@@ -473,22 +501,24 @@
             box.innerHTML = '<p class="t-muted t-pad">Choose an event and press "Buyers" to see who bought tickets.</p>';
             return;
         }
-        const rows = visibleBuyers();
+        const cols = buyerCols();
+        const rows = sortedBuyers();
         const paid = mBuyers.filter(b => buyerStatus(b) === 'paid');
         const tickets = paid.reduce((n, b) => n + b.quantity, 0);
         const total = paid.reduce((n, b) => n + b.amount, 0);
-        const body = rows.length ? rows.map((b, i) => `<tr>
-                <td>${i + 1}</td>
-                <td>${esc(b.full_name)}</td>
-                <td>${esc(b.email)}</td>
-                <td>${esc(b.school || '-')}</td>
-                <td>${esc(b.class_name || '-')}</td>
-                <td>${esc(b.quantity)}</td>
-                <td>${money(b.amount)}</td>
-                <td><span class="t-badge ${esc(buyerStatus(b))}">${esc(LABEL[buyerStatus(b)] || buyerStatus(b))}</span></td>
-                <td><code>${esc(b.code)}</code></td>
-                <td>${esc(when(b.ordered_at))}</td>
-            </tr>`).join('') : '<tr><td colspan="10" class="t-muted">No orders to show.</td></tr>';
+
+        const head = cols.map(c => {
+            const sorted = mSort.key === c.key ? (mSort.dir === 1 ? 'ascending' : 'descending') : 'none';
+            return `<th class="${c.hl ? 'hl' : ''}" aria-sort="${sorted}">
+                <button type="button" data-m="sort" data-key="${esc(c.key)}">${esc(c.label)} <i class='bx bx-chevron-down'></i></button></th>`;
+        }).join('');
+
+        const body = rows.length ? rows.map((b, i) => `<tr><td class="stt">${i + 1}</td>${cols.map(c => {
+            const v = c.get(b);
+            const text = c.key === 'amount' ? money(v) : (v === '' || v == null ? '-' : v);
+            return `<td class="${c.hl ? 'hl ' : ''}${c.num ? 'num' : ''}">${esc(text)}</td>`;
+        }).join('')}</tr>`).join('')
+            : `<tr><td colspan="${cols.length + 1}" class="empty">No orders to show.</td></tr>`;
 
         box.innerHTML = `
             <div class="t-card">
@@ -507,8 +537,8 @@
                     </div>
                 </div>
                 <div class="t-table-wrap">
-                    <table class="t-table">
-                        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>School</th><th>Class</th><th>Tickets</th><th>Amount</th><th>Status</th><th>Code</th><th>Ordered</th></tr></thead>
+                    <table class="t-sheet">
+                        <thead><tr><th class="stt">STT</th>${head}</tr></thead>
                         <tbody>${body}</tbody>
                     </table>
                 </div>
@@ -518,6 +548,7 @@
     async function viewBuyers(id) {
         mSelected = id;
         mBuyers = [];
+        mSort = { key: 'time', dir: 1 };
         $('buyersArea').innerHTML = '<p class="t-muted t-pad">Loading buyers...</p>';
         const { data, error } = await db.rpc('list_event_buyers', { p_event_id: id });
         if (error) { $('buyersArea').innerHTML = `<p class="t-warn">${esc(friendly(error))}</p>`; return; }
@@ -569,11 +600,9 @@
             if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
         };
-        const head = ['Name', 'Email', 'School', 'Class', 'Tickets', 'Amount (VND)', 'Status', 'Code', 'Ordered at'];
-        const lines = [head.map(cell).join(',')].concat(visibleBuyers().map(b => [
-            b.full_name, b.email, b.school, b.class_name, b.quantity, b.amount,
-            LABEL[buyerStatus(b)] || buyerStatus(b), b.code, new Date(b.ordered_at).toLocaleString('en-GB')
-        ].map(cell).join(',')));
+        const cols = buyerCols();
+        const lines = [['STT'].concat(cols.map(c => c.label)).map(cell).join(',')]
+            .concat(sortedBuyers().map((b, i) => [i + 1].concat(cols.map(c => c.get(b))).map(cell).join(',')));
         const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -588,12 +617,21 @@
         const b = e.target.closest('[data-m]');
         if (!b) return;
         if (b.dataset.m === 'buyers') viewBuyers(b.dataset.id);
+        else if (b.dataset.m === 'sort') {
+            const key = b.dataset.key;
+            mSort = mSort.key === key ? { key, dir: -mSort.dir } : { key, dir: 1 };
+            renderBuyers();
+        }
         else if (b.dataset.m === 'toggle') toggleSales(b.dataset.id, b.dataset.active !== '1');
         else if (b.dataset.m === 'csv') exportCsv();
     });
 
     app.addEventListener('change', e => {
-        if (e.target.id === 'buyerFilter') { mFilter = e.target.value; renderBuyers(); }
+        if (e.target.id === 'buyerFilter') {
+            mFilter = e.target.value;
+            if (!buyerCols().some(c => c.key === mSort.key)) mSort = { key: 'time', dir: 1 };
+            renderBuyers();
+        }
     });
 
     app.addEventListener('submit', e => {
