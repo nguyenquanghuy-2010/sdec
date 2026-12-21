@@ -1642,31 +1642,111 @@ a.hire-btn{
 }
 
 .t-table-wrap{
-    overflow-x: auto;
+    max-height: 560px;
+    overflow: auto;
+    background: #292b2e;
+    border: 1px solid #383e45;
+    border-radius: 10px;
 }
 
-.t-table{
+.t-sheet{
     width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
     color: #fff;
 }
 
-.t-table th,
-.t-table td{
-    padding: 10px 12px;
-    text-align: left;
+.t-sheet th{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0;
+    background: #383e45;
+    border-bottom: 2px solid #ffb742;
+    font-weight: 600;
+}
+
+.t-sheet th.stt{
+    width: 64px;
+    padding: 12px 14px;
+}
+
+.t-sheet th.hl{
+    background: #ffb742;
+    color: #212529;
+}
+
+.t-sheet th button{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 12px 14px;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.t-sheet th button i{
+    font-size: 18px;
+    opacity: 0.8;
+    transition: transform 0.2s ease;
+}
+
+.t-sheet th[aria-sort="ascending"] i{
+    transform: rotate(180deg);
+    opacity: 1;
+}
+
+.t-sheet th[aria-sort="descending"] i{
+    opacity: 1;
+}
+
+.t-sheet th:not(.hl)[aria-sort="ascending"] i,
+.t-sheet th:not(.hl)[aria-sort="descending"] i{
+    color: #ffb742;
+}
+
+.t-sheet td{
+    padding: 12px 14px;
+    text-align: center;
     white-space: nowrap;
     border-bottom: 1px solid #383e45;
 }
 
-.t-table th{
-    color: #ffb742;
-    font-weight: 600;
+.t-sheet td.stt{
+    color: #ccc;
 }
 
-.t-table code{
-    color: #ffb742;
+.t-sheet td.hl{
+    background: rgba(255, 183, 66, 0.1);
+}
+
+.t-sheet td.num{
+    text-align: right;
+}
+
+.t-sheet td.empty{
+    padding: 28px;
+    color: #ccc;
+}
+
+.t-sheet tbody tr:hover td{
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.t-sheet tbody tr:hover td.hl{
+    background: rgba(255, 183, 66, 0.18);
+}
+
+.t-sheet tbody tr:last-child td{
+    border-bottom: none;
 }
 
 .p-club{
