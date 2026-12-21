@@ -257,11 +257,37 @@
             </div>
 
             <label>Mật khẩu
-                <input type="password" name="password" minlength="8" placeholder="Ít nhất 8 ký tự" required>
+                <input
+                    type="password"
+                    name="password"
+                    id="registerPassword"
+                    minlength="16"
+                    placeholder="Tạo mật khẩu mạnh"
+                    autocomplete="new-password"
+                    required
+                >
             </label>
-            <label>Nhập lại mật khẩu
-                <input type="password" name="confirm" placeholder="Nhập lại mật khẩu" required>
-            </label>
+            
+            <div class="password-strength">
+                <div class="strength-meter">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            
+                <p id="strengthText">Độ mạnh mật khẩu</p>
+            
+                <div class="password-rules">
+                    <p data-rule="length">○ Ít nhất 16 ký tự</p>
+                    <p data-rule="uppercase">○ Có chữ in hoa (A-Z)</p>
+                    <p data-rule="lowercase">○ Có chữ thường (a-z)</p>
+                    <p data-rule="number">○ Có chữ số (0-9)</p>
+                    <p data-rule="special">○ Có ký tự đặc biệt (!@#$...)</p>
+                </div>
+            </div>
+            
             <p class="msg" role="alert"></p>
             <button class="hire-btn" type="submit">Tạo tài khoản</button>
             <p class="switch">Đã có tài khoản? <a href="#" data-tab="login">Đăng nhập</a></p>
