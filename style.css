@@ -1599,3 +1599,102 @@ a.hire-btn{
         flex-direction: column;
     }
 }
+
+/* ---------- Quản lý sự kiện + thẻ câu lạc bộ ---------- */
+.t-buyers{
+    padding: 0 50px;
+}
+
+.m-head{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.m-tools{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.m-tools select{
+    background: #212529;
+    color: #fff;
+    border: 1px solid #383e45;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 14px;
+}
+
+.m-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.m-actions .ghost-btn,
+.m-tools .ghost-btn{
+    padding: 5px 14px;
+    font-size: 14px;
+}
+
+.t-table-wrap{
+    overflow-x: auto;
+}
+
+.t-table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: #fff;
+}
+
+.t-table th,
+.t-table td{
+    padding: 10px 12px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #383e45;
+}
+
+.t-table th{
+    color: #ffb742;
+    font-weight: 600;
+}
+
+.t-table code{
+    color: #ffb742;
+}
+
+.p-club{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.p-club > div{
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.p-club dt{
+    color: #ccc;
+    font-size: 14px;
+}
+
+.p-club dd{
+    font-weight: 600;
+    font-size: 14px;
+    text-align: right;
+}
+
+@media screen and (max-width: 650px) {
+    .t-buyers{
+        padding: 0 20px;
+    }
+}
