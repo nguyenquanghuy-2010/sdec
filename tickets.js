@@ -17,6 +17,11 @@
     let tickTimer = null;
     let pollTimer = null;
 
+    // Chức vụ được tạo sự kiện / xem người mua (phải khớp hàm is_event_manager trong supabase-club.sql)
+    const MANAGER_POSITIONS = ['Chủ tịch', 'Phó chủ tịch', 'Trưởng ban truyền thông',
+        'Trưởng ban tổ chức', 'Phó ban truyền thông', 'Phó ban tổ chức'];
+    let mProfile = null, mEvents = [], mBuyers = [], mSelected = null, mFilter = 'paid';
+
     /* ---------- tiện ích ---------- */
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +35,11 @@
     function friendly(error) {
         console.error('Ticket error:', error);
         const m = (error && error.message) || '';
-        if (/not_allowed/.test(m)) return 'This account cannot buy tickets on this page.';
+        if (/not_allowed/.test(m)) return 'Your account does not have permission to do this.';
+        if (/invalid_title/.test(m)) return 'Please enter an event name (3 to 150 characters).';
+        if (/invalid_date/.test(m)) return 'The event date and time must be in the future.';
+        if (/invalid_price/.test(m)) return 'Ticket price must be between 0 and 10,000,000 VND.';
+        if (/invalid_capacity/.test(m)) return 'Number of tickets must be between 1 and 10,000.';
         if (/sold_out/.test(m)) return 'Not enough tickets left for that quantity.';
         if (/has_pending_order/.test(m)) return 'You already have an unpaid order. Finish or cancel it first.';
         if (/event_ended|event_not_found/.test(m)) return 'This event is no longer available.';
@@ -80,10 +89,16 @@
         if (!user) { showLogin(); return; }
 
         showCard('bx-loader-alt', 'Loading...', 'Checking your account.');
-        const { data: profile, error } = await db.from('profiles').select('role').eq('id', id).maybeSingle();
+        const { data: profile, error } = await db.from('profiles')
+            .select('role, is_verified_member, club_position').eq('id', id).maybeSingle();
         if (activeUserId !== id) return; // người dùng đã đổi trong lúc chờ
         if (error || !profile) { showError('We could not load your profile. Please refresh the page.'); return; }
-        if (profile.role === 'member-student') { showMembers(); return; }
+        if (profile.role === 'member-student') {
+            // Chỉ để quyết định giao diện; quyền thật được máy chủ kiểm tra lại ở mỗi hàm
+            if (profile.is_verified_member && MANAGER_POSITIONS.includes(profile.club_position)) await startManager(profile);
+            else showMembers();
+            return;
+        }
         await startBooking();
     }
 
@@ -359,6 +374,231 @@
             </div>`;
         }).join('');
     }
+
+
+    /* ---------- Quản lý sự kiện (chức vụ điều hành đã xác nhận) ---------- */
+    async function startManager(profile) {
+        mProfile = profile;
+        mSelected = null;
+        mBuyers = [];
+        mFilter = 'paid';
+        const r = await db.rpc('manage_list_events');
+        if (r.error) {
+            if (/not_allowed/.test(r.error.message || '')) { showMembers(); return; }
+            console.error(r.error);
+            showError('Could not load events. Please refresh the page. If this keeps happening, make sure supabase-club.sql has been run.');
+            return;
+        }
+        mEvents = r.data || [];
+        renderManager();
+    }
+
+    function renderManager() {
+        app.innerHTML = `
+            <div class="t-wrap">
+                <section class="t-card" aria-label="Create event">
+                    <h3>Create an event</h3>
+                    <p class="t-muted">Signed in as ${esc(mProfile.club_position)}. New events open for booking straight away.</p>
+                    <form class="p-form" id="eventForm">
+                        <label>Event name
+                            <input type="text" name="title" maxlength="150" placeholder="SDEC English Night" required>
+                        </label>
+                        <label>Date and time
+                            <input type="datetime-local" name="date" required>
+                        </label>
+                        <label>Location
+                            <input type="text" name="location" maxlength="200" placeholder="THPT Sơn Dương hall">
+                        </label>
+                        <div class="p-row">
+                            <label>Price per ticket (VND)
+                                <input type="number" name="price" min="0" max="10000000" step="1000" value="0" required>
+                            </label>
+                            <label>Number of tickets
+                                <input type="number" name="capacity" min="1" max="10000" value="100" required>
+                            </label>
+                        </div>
+                        <p class="t-msg" id="eventMsg" role="status"></p>
+                        <button class="hire-btn" type="submit">Create event</button>
+                    </form>
+                </section>
+                <section class="t-card" aria-label="Events">
+                    <h3>Events</h3>
+                    <div id="mEvents"></div>
+                </section>
+            </div>
+            <h5 class="seprator">Buyers</h5>
+            <div class="t-buyers" id="buyersArea"></div>`;
+        renderMEvents();
+        renderBuyers();
+    }
+
+    function eventState(e) {
+        if (!e.is_active) return ['Closed', ''];
+        if (e.event_date && new Date(e.event_date).getTime() < now()) return ['Ended', ''];
+        return ['Open', 'paid'];
+    }
+
+    function renderMEvents() {
+        const box = $('mEvents');
+        if (!box) return;
+        if (!mEvents.length) { box.innerHTML = '<p class="t-muted">No events yet. Create your first one.</p>'; return; }
+        box.innerHTML = mEvents.map(e => {
+            const [label, cls] = eventState(e);
+            return `<div class="t-order p-order">
+                <div class="t-order-info">
+                    <strong>${esc(e.title)}</strong>
+                    <small>${esc(when(e.event_date))}${e.location ? ', ' + esc(e.location) : ''}</small>
+                    <small>${esc(e.sold)} / ${esc(e.capacity)} sold${e.held ? ', ' + esc(e.held) + ' on hold' : ''}, ${money(e.price)}</small>
+                </div>
+                <span class="t-badge ${cls}">${label}</span>
+                <div class="m-actions">
+                    <button type="button" class="ghost-btn" data-m="buyers" data-id="${esc(e.id)}">Buyers</button>
+                    <button type="button" class="ghost-btn" data-m="toggle" data-id="${esc(e.id)}" data-active="${e.is_active ? '1' : '0'}">${e.is_active ? 'Close sales' : 'Reopen'}</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    const buyerStatus = b => (b.status === 'pending' && new Date(b.expires_at).getTime() <= now()) ? 'expired' : b.status;
+    const visibleBuyers = () => mBuyers.filter(b => {
+        const s = buyerStatus(b);
+        return mFilter === 'all' || (mFilter === 'paid' ? s === 'paid' : s === 'pending');
+    });
+
+    function renderBuyers() {
+        const box = $('buyersArea');
+        if (!box) return;
+        const ev = mEvents.find(e => e.id === mSelected);
+        if (!ev) {
+            box.innerHTML = '<p class="t-muted t-pad">Choose an event and press "Buyers" to see who bought tickets.</p>';
+            return;
+        }
+        const rows = visibleBuyers();
+        const paid = mBuyers.filter(b => buyerStatus(b) === 'paid');
+        const tickets = paid.reduce((n, b) => n + b.quantity, 0);
+        const total = paid.reduce((n, b) => n + b.amount, 0);
+        const body = rows.length ? rows.map((b, i) => `<tr>
+                <td>${i + 1}</td>
+                <td>${esc(b.full_name)}</td>
+                <td>${esc(b.email)}</td>
+                <td>${esc(b.school || '-')}</td>
+                <td>${esc(b.class_name || '-')}</td>
+                <td>${esc(b.quantity)}</td>
+                <td>${money(b.amount)}</td>
+                <td><span class="t-badge ${esc(buyerStatus(b))}">${esc(LABEL[buyerStatus(b)] || buyerStatus(b))}</span></td>
+                <td><code>${esc(b.code)}</code></td>
+                <td>${esc(when(b.ordered_at))}</td>
+            </tr>`).join('') : '<tr><td colspan="10" class="t-muted">No orders to show.</td></tr>';
+
+        box.innerHTML = `
+            <div class="t-card">
+                <div class="m-head">
+                    <div>
+                        <h3>${esc(ev.title)}</h3>
+                        <p class="t-muted">${paid.length} paid order${paid.length === 1 ? '' : 's'}, ${tickets} ticket${tickets === 1 ? '' : 's'}, ${money(total)}</p>
+                    </div>
+                    <div class="m-tools">
+                        <select id="buyerFilter" aria-label="Filter orders">
+                            <option value="paid"${mFilter === 'paid' ? ' selected' : ''}>Paid</option>
+                            <option value="pending"${mFilter === 'pending' ? ' selected' : ''}>Waiting for payment</option>
+                            <option value="all"${mFilter === 'all' ? ' selected' : ''}>All orders</option>
+                        </select>
+                        <button type="button" class="ghost-btn" data-m="csv">Export CSV</button>
+                    </div>
+                </div>
+                <div class="t-table-wrap">
+                    <table class="t-table">
+                        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>School</th><th>Class</th><th>Tickets</th><th>Amount</th><th>Status</th><th>Code</th><th>Ordered</th></tr></thead>
+                        <tbody>${body}</tbody>
+                    </table>
+                </div>
+            </div>`;
+    }
+
+    async function viewBuyers(id) {
+        mSelected = id;
+        mBuyers = [];
+        $('buyersArea').innerHTML = '<p class="t-muted t-pad">Loading buyers...</p>';
+        const { data, error } = await db.rpc('list_event_buyers', { p_event_id: id });
+        if (error) { $('buyersArea').innerHTML = `<p class="t-warn">${esc(friendly(error))}</p>`; return; }
+        mBuyers = data || [];
+        renderBuyers();
+        $('buyersArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function toggleSales(id, active) {
+        const { error } = await db.rpc('set_event_active', { p_event_id: id, p_active: active });
+        if (error) { alert(friendly(error)); return; }
+        const r = await db.rpc('manage_list_events');
+        if (!r.error) mEvents = r.data || [];
+        renderMEvents();
+        renderBuyers();
+    }
+
+    async function createEvent(form) {
+        const f = form.elements, msg = $('eventMsg'), btn = form.querySelector('button[type="submit"]');
+        msg.textContent = '';
+        const date = new Date(f['date'].value);
+        if (isNaN(date.getTime())) { msg.textContent = 'Please choose a date and time.'; return; }
+        btn.disabled = true;
+        try {
+            const { error } = await db.rpc('create_event', {
+                p_title: f['title'].value,
+                p_date: date.toISOString(),
+                p_location: f['location'].value,
+                p_price: Number(f['price'].value),
+                p_capacity: Number(f['capacity'].value)
+            });
+            if (error) { msg.textContent = friendly(error); return; }
+            const r = await db.rpc('manage_list_events');
+            if (!r.error) mEvents = r.data || [];
+            form.reset();
+            renderMEvents();
+            msg.textContent = 'Event created. It is now open for booking.';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // Xuất CSV (mở được bằng Excel / Google Sheets). Ô bắt đầu bằng = + - @ được chặn để tránh chạy công thức.
+    function exportCsv() {
+        const ev = mEvents.find(e => e.id === mSelected);
+        if (!ev) return;
+        const cell = v => {
+            let s = String(v ?? '');
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+        };
+        const head = ['Name', 'Email', 'School', 'Class', 'Tickets', 'Amount (VND)', 'Status', 'Code', 'Ordered at'];
+        const lines = [head.map(cell).join(',')].concat(visibleBuyers().map(b => [
+            b.full_name, b.email, b.school, b.class_name, b.quantity, b.amount,
+            LABEL[buyerStatus(b)] || buyerStatus(b), b.code, new Date(b.ordered_at).toLocaleString('en-GB')
+        ].map(cell).join(',')));
+        const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'buyers-' + ev.title.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    app.addEventListener('click', async e => {
+        const b = e.target.closest('[data-m]');
+        if (!b) return;
+        if (b.dataset.m === 'buyers') viewBuyers(b.dataset.id);
+        else if (b.dataset.m === 'toggle') toggleSales(b.dataset.id, b.dataset.active !== '1');
+        else if (b.dataset.m === 'csv') exportCsv();
+    });
+
+    app.addEventListener('change', e => {
+        if (e.target.id === 'buyerFilter') { mFilter = e.target.value; renderBuyers(); }
+    });
+
+    app.addEventListener('submit', e => {
+        if (e.target.id === 'eventForm') { e.preventDefault(); createEvent(e.target); }
+    });
 
     /* ---------- sự kiện click / change ---------- */
     app.addEventListener('change', e => {
