@@ -11,6 +11,8 @@
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const $ = id => document.getElementById(id);
     const isStudent = p => p.role === 'member-student' || p.role === 'student';
+    const MANAGER_POSITIONS = ['Chủ tịch', 'Phó chủ tịch', 'Trưởng ban truyền thông',
+        'Trưởng ban tổ chức', 'Phó ban truyền thông', 'Phó ban tổ chức'];
 
     function showCard(icon, title, text, actions) {
         app.innerHTML = `<div class="t-card t-center">
@@ -45,9 +47,24 @@
     /* ---------- hiển thị ---------- */
     function badges(p) {
         const out = [];
-        if (p.is_verified_member) out.push('<span class="t-badge paid">Đã xác nhận là thành viên clb</span>');
+        if (p.is_verified_member) out.push('<span class="t-badge paid">Thành viên đã xác nhận</span>');
+        if (p.is_verified_member && p.club_position) out.push(`<span class="t-badge pending">${esc(p.club_position)}</span>`);
         else if (p.role === 'member-student') out.push('<span class="t-badge pending">Đang chờ xác nhận thành viên</span>');
         return out.join('');
+    }
+
+    // Chức vụ do quản trị viên gán trong Supabase, người dùng chỉ xem
+    function clubHtml(p) {
+        const manager = MANAGER_POSITIONS.includes(p.club_position);
+        return `<section class="t-card" id="clubCard">
+            <h3>Câu lạc bộ</h3>
+            <dl class="p-club">
+                <div><dt>Trạng thái</dt><dd>Thành viên đã xác nhận</dd></div>
+                <div><dt>Chức vụ</dt><dd>${esc(p.club_position || 'Chưa được phân công')}</dd></div>
+            </dl>
+            ${manager ? `<div class="t-actions"><a class="ghost-btn p-link" href="book-tickets-online.html">Tạo sự kiện và xem danh sách người mua vé</a></div>` : ''}
+            <p class="t-note">Chức vụ do quản trị viên của câu lạc bộ cập nhật, bạn không thể tự chỉnh sửa.</p>
+        </section>`;
     }
 
     function render() {
@@ -106,6 +123,7 @@
                 </section>
 
                 <div class="p-side">
+                    ${p.is_verified_member ? clubHtml(p) : ''}
                     <section class="t-card">
                         <h3>Đổi mật khẩu</h3>
                         <form class="p-form" id="pwForm">
