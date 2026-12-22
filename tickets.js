@@ -109,26 +109,70 @@
     const showError = text => showCard('bx-error-circle', 'Something went wrong', text);
 
     /* ---------- đăng nhập / phân quyền ---------- */
+    
     async function onAuth(user) {
         const id = user ? user.id : null;
+    
         if (id === activeUserId) return;
+    
         activeUserId = id;
         currentOrder = null;
-        if (!user) { showLogin(); return; }
-
-        showCard('bx-loader-alt', 'Loading...', 'Checking your account.');
-        const { data: profile, error } = await db.from('profiles')
-            .select('role, is_verified_member, club_position').eq('id', id).maybeSingle();
-        if (activeUserId !== id) return; // người dùng đã đổi trong lúc chờ
-        if (error || !profile) { showError('We could not load your profile. Please refresh the page.'); return; }
-        if (profile.role === 'member-student') {
-            // Chỉ để quyết định giao diện; quyền thật được máy chủ kiểm tra lại ở mỗi hàm
-            if (profile.is_verified_member && MANAGER_POSITIONS.includes(profile.club_position)) await startManager(profile);
-            else showMembers();
+    
+        if (!user) {
+            showLogin();
             return;
         }
-        await startBooking();
+    
+        showCard(
+            'bx-loader-alt',
+            'Loading...',
+            'Checking your account.'
+        );
+    
+        try {
+            const { data: profile, error } = await withTimeout(
+                db.from('profiles')
+                    .select('role, is_verified_member, club_position')
+                    .eq('id', id)
+                    .maybeSingle()
+            );
+    
+            if (activeUserId !== id) return;
+    
+            if (error || !profile) {
+                console.error('Profile loading error:', error);
+    
+                showError(
+                    'Could not load your profile. Please refresh the page.'
+                );
+                return;
+            }
+    
+            if (profile.role === 'member-student') {
+                if (
+                    profile.is_verified_member &&
+                    MANAGER_POSITIONS.includes(profile.club_position)
+                ) {
+                    await withTimeout(startManager(profile));
+                } else {
+                    showMembers();
+                }
+                return;
+            }
+    
+            await withTimeout(startBooking());
+    
+        } catch (error) {
+            console.error('Ticket initialization error:', error);
+    
+            if (activeUserId === id) {
+                showError(
+                    'Unable to load tickets. Please check your connection and refresh the page.'
+                );
+            }
+        }
     }
+
 
     document.addEventListener('auth-changed', e => onAuth(e.detail.user));
     if (window.authReady) onAuth(window.currentUser);
