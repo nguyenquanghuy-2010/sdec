@@ -75,6 +75,20 @@
         tickTimer = pollTimer = null;
     }
 
+    function withTimeout(promise, ms = 15000) {
+        let timer;
+
+        return Promise.race([
+            promise,
+            new Promise((_, reject) => {
+                timer = setTimeout(
+                    () => reject(new Error('Request timeout')),
+                    ms
+                );
+            })
+        ]).finally(() => clearTimeout(timer));
+    }
+
     /* ---------- các trạng thái "cổng" ---------- */
     function showCard(icon, title, text, actions) {
         stopTimers();
