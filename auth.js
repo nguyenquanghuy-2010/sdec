@@ -232,20 +232,6 @@ registerPassword.addEventListener('input', () => {
         value ? colors[score - 1] : '#ccc';
 });
 
-
-        meter.forEach((bar, index) => {
-            bar.style.background =
-                index < score ? colors[score - 1] : '#383e45';
-        });
-
-        strengthText.textContent = value
-            ? 'Độ mạnh: ' + labels[score - 1]
-            : 'Độ mạnh mật khẩu';
-
-        strengthText.style.color = value
-            ? colors[score - 1]
-            : '#ccc';
-    });
 }
 
 async function handleRegister(form, msg) {
