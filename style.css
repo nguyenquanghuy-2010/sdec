@@ -1880,3 +1880,65 @@ a.hire-btn{
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Buyer Search ===== */
+
+.m-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.buyer-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #212529;
+    border: 1px solid #383e45;
+    border-radius: 8px;
+    padding: 0 12px;
+    height: 40px;
+    min-width: 220px;
+    box-sizing: border-box;
+    color: #aaa;
+    transition: border-color 0.2s;
+}
+
+.buyer-search:focus-within {
+    border-color: #ffb940;
+}
+
+.buyer-search i {
+    font-size: 18px;
+    color: #ffb940;
+}
+
+.buyer-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+}
+
+.buyer-search input::placeholder {
+    color: #888;
+}
+
+.buyer-search input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+@media screen and (max-width: 650px) {
+    .m-tools {
+        width: 100%;
+    }
+
+    .buyer-search {
+        flex: 1;
+        min-width: 150px;
+    }
+}
