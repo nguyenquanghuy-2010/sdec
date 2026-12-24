@@ -556,7 +556,33 @@
         const s = buyerStatus(b);
         return mFilter === 'all' || (mFilter === 'paid' ? s === 'paid' : s === 'pending');
     });
-
+    
+    function sortedBuyers() {
+        const rows = visibleBuyers().slice();
+    
+        const col = buyerCols().find(c => c.key === mSort.key);
+    
+        if (!col) return rows;
+    
+        const val = b => (col.sort || col.get)(b);
+    
+        rows.sort((a, b) => {
+            const x = val(a);
+            const y = val(b);
+    
+            const r = typeof x === 'number'
+                ? x - y
+                : String(x).localeCompare(
+                    String(y),
+                    'vi',
+                    { numeric: true, sensitivity: 'base' }
+                );
+    
+            return r * mSort.dir;
+        });
+    
+        return rows;
+    }
 
     function renderBuyers() {
         const box = $('buyersArea');
@@ -570,52 +596,93 @@
         }
     
         const cols = buyerCols();
-
-    const query = normalizeSearch(mSearch);
-    const rows = sortedBuyers();
     
-    const matchingCount = rows.filter(b =>
-        normalizeSearch(buyerSearchText(b)).includes(query)
-    ).length;
+        // Tìm kiếm
+        const query = normalizeSearch(mSearch);
+        const rows = sortedBuyers();
     
-    const body = rows.length
-        ? rows.map((b, i) => {
-            const matched = normalizeSearch(buyerSearchText(b))
-                .includes(query);
+        const matchingCount = rows.filter(b =>
+            normalizeSearch(buyerSearchText(b)).includes(query)
+        ).length;
+    
+        // Thống kê đơn đã thanh toán
+        const paid = mBuyers.filter(
+            b => buyerStatus(b) === 'paid'
+        );
+    
+        const tickets = paid.reduce(
+            (n, b) => n + b.quantity, 0
+        );
+    
+        const total = paid.reduce(
+            (n, b) => n + b.amount, 0
+        );
+    
+        // Tiêu đề bảng
+        const head = cols.map(c => {
+            const sorted = mSort.key === c.key
+                ? (mSort.dir === 1 ? 'ascending' : 'descending')
+                : 'none';
     
             return `
-                <tr data-search="${esc(buyerSearchText(b))}"
-                    ${matched ? '' : 'hidden'}>
-                    <td class="stt">${i + 1}</td>
-                    ${cols.map(c => {
-                        const v = c.get(b);
-                        const text = c.key === 'amount'
-                            ? money(v)
-                            : (v === '' || v == null ? '-' : v);
+                <th class="${c.hl ? 'hl' : ''}" aria-sort="${sorted}">
+                    <button type="button"
+                        data-m="sort"
+                        data-key="${esc(c.key)}">
+                        ${esc(c.label)}
+                        <i class='bx bx-chevron-down'></i>
+                    </button>
+                </th>`;
+        }).join('');
     
-                        return `<td class="${c.hl ? 'hl ' : ''}${c.num ? 'num' : ''}">
-                            ${esc(text)}
-                        </td>`;
-                    }).join('')}
+        // Nội dung bảng
+        const body = rows.length
+            ? rows.map((b, i) => {
+                const matched = normalizeSearch(buyerSearchText(b))
+                    .includes(query);
+    
+                return `
+                    <tr data-search="${esc(buyerSearchText(b))}"
+                        ${matched ? '' : 'hidden'}>
+    
+                        <td class="stt">${i + 1}</td>
+    
+                        ${cols.map(c => {
+                            const v = c.get(b);
+    
+                            const text = c.key === 'amount'
+                                ? money(v)
+                                : (v === '' || v == null ? '-' : v);
+    
+                            return `
+                                <td class="${c.hl ? 'hl ' : ''}${c.num ? 'num' : ''}">
+                                    ${esc(text)}
+                                </td>`;
+                        }).join('')}
+    
+                    </tr>`;
+            }).join('') +
+            (matchingCount === 0 ? `
+                <tr class="search-empty">
+                    <td colspan="${cols.length + 1}" class="empty">
+                        ${query ? 'No matching orders.' : 'No orders to show.'}
+                    </td>
+                </tr>` : '')
+            : `
+                <tr class="search-empty">
+                    <td colspan="${cols.length + 1}" class="empty">
+                        No orders to show.
+                    </td>
                 </tr>`;
-        }).join('') +
-        (matchingCount === 0 ? `
-            <tr class="search-empty">
-                <td colspan="${cols.length + 1}" class="empty">
-                    ${query ? 'No matching orders.' : 'No orders to show.'}
-                </td>
-            </tr>` : '')
-        : `<tr class="search-empty">
-            <td colspan="${cols.length + 1}" class="empty">
-                No orders to show.
-            </td>
-        </tr>`;
     
+        // Render giao diện
         box.innerHTML = `
             <div class="t-card">
+    
                 <div class="m-head">
                     <div>
                         <h3>${esc(ev.title)}</h3>
+    
                         <p class="t-muted">
                             ${paid.length} paid orders,
                             ${tickets} tickets,
@@ -625,14 +692,29 @@
     
                     <div class="m-tools">
     
-                        <select id="buyerFilter" aria-label="Filter orders">
-                            <option value="paid"${mFilter === 'paid' ? ' selected' : ''}>Paid</option>
-                            <option value="pending"${mFilter === 'pending' ? ' selected' : ''}>Waiting for payment</option>
-                            <option value="all"${mFilter === 'all' ? ' selected' : ''}>All orders</option>
+                        <select id="buyerFilter"
+                            aria-label="Filter orders">
+    
+                            <option value="paid"
+                                ${mFilter === 'paid' ? 'selected' : ''}>
+                                Paid
+                            </option>
+    
+                            <option value="pending"
+                                ${mFilter === 'pending' ? 'selected' : ''}>
+                                Waiting for payment
+                            </option>
+    
+                            <option value="all"
+                                ${mFilter === 'all' ? 'selected' : ''}>
+                                All orders
+                            </option>
+    
                         </select>
     
                         <label class="buyer-search">
                             <i class='bx bx-search'></i>
+    
                             <input
                                 type="search"
                                 id="buyerSearch"
@@ -643,7 +725,9 @@
                             >
                         </label>
     
-                        <button type="button" class="ghost-btn" data-m="csv">
+                        <button type="button"
+                            class="ghost-btn"
+                            data-m="csv">
                             Export CSV
                         </button>
     
@@ -652,18 +736,23 @@
     
                 <div class="t-table-wrap">
                     <table class="t-sheet">
+    
                         <thead>
                             <tr>
                                 <th class="stt">STT</th>
                                 ${head}
                             </tr>
                         </thead>
-                        <tbody>${body}</tbody>
+    
+                        <tbody>
+                            ${body}
+                        </tbody>
+    
                     </table>
                 </div>
+    
             </div>`;
     }
-
 
     async function viewBuyers(id) {
         mSelected = id;
