@@ -570,27 +570,47 @@
         }
     
         const cols = buyerCols();
-        const query = normalizeSearch(mSearch);
+
+    const query = normalizeSearch(mSearch);
+    const rows = sortedBuyers();
     
-        // Lọc theo trạng thái trước, sau đó tìm kiếm
-        const rows = sortedBuyers().filter(b =>
-            !query || normalizeSearch(buyerSearchText(b)).includes(query)
-        );
+    const matchingCount = rows.filter(b =>
+        normalizeSearch(buyerSearchText(b)).includes(query)
+    ).length;
     
-        const paid = mBuyers.filter(b => buyerStatus(b) === 'paid');
-        const tickets = paid.reduce((n, b) => n + b.quantity, 0);
-        const total = paid.reduce((n, b) => n + b.amount, 0);
+    const body = rows.length
+        ? rows.map((b, i) => {
+            const matched = normalizeSearch(buyerSearchText(b))
+                .includes(query);
     
-        const head = cols.map(c => {
-            const sorted = mSort.key === c.key
-                ? (mSort.dir === 1 ? 'ascending' : 'descending')
-                : 'none';
+            return `
+                <tr data-search="${esc(buyerSearchText(b))}"
+                    ${matched ? '' : 'hidden'}>
+                    <td class="stt">${i + 1}</td>
+                    ${cols.map(c => {
+                        const v = c.get(b);
+                        const text = c.key === 'amount'
+                            ? money(v)
+                            : (v === '' || v == null ? '-' : v);
     
-            return `<th class="${c.hl ? 'hl' : ''}" aria-sort="${sorted}">
-                <button type="button" data-m="sort" data-key="${esc(c.key)}">
-                    ${esc(c.label)} <i class='bx bx-chevron-down'></i>
-                </button>
-            </th>`;
+                        return `<td class="${c.hl ? 'hl ' : ''}${c.num ? 'num' : ''}">
+                            ${esc(text)}
+                        </td>`;
+                    }).join('')}
+                </tr>`;
+        }).join('') +
+        (matchingCount === 0 ? `
+            <tr class="search-empty">
+                <td colspan="${cols.length + 1}" class="empty">
+                    ${query ? 'No matching orders.' : 'No orders to show.'}
+                </td>
+            </tr>` : '')
+        : `<tr class="search-empty">
+            <td colspan="${cols.length + 1}" class="empty">
+                No orders to show.
+            </td>
+        </tr>`;
+
         }).join('');
     
         const body = rows.length
