@@ -611,28 +611,6 @@
             </td>
         </tr>`;
     
-        const body = rows.length
-            ? rows.map((b, i) => `
-                <tr data-search="${esc(buyerSearchText(b))}">
-                    <td class="stt">${i + 1}</td>
-                    ${cols.map(c => {
-                        const v = c.get(b);
-                        const text = c.key === 'amount'
-                            ? money(v)
-                            : (v === '' || v == null ? '-' : v);
-    
-                        return `<td class="${c.hl ? 'hl ' : ''}${c.num ? 'num' : ''}">
-                            ${esc(text)}
-                        </td>`;
-                    }).join('')}
-                </tr>
-            `).join('')
-            : `<tr class="search-empty">
-                <td colspan="${cols.length + 1}" class="empty">
-                    ${query ? 'No matching orders.' : 'No orders to show.'}
-                </td>
-            </tr>`;
-    
         box.innerHTML = `
             <div class="t-card">
                 <div class="m-head">
