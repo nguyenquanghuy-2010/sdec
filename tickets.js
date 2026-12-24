@@ -610,8 +610,6 @@
                 No orders to show.
             </td>
         </tr>`;
-
-        }).join('');
     
         const body = rows.length
             ? rows.map((b, i) => `
