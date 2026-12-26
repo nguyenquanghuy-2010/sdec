@@ -259,18 +259,17 @@ async function handleRegister(form, msg) {
     const isStudent = role === 'member-student' || role === 'student';
 
     const { data, error } = await db.auth.signUp({
-        email: form.email.value.trim(),
+        email: (form.email?.value || '').trim(),
         password: password,
         options: {
             emailRedirectTo: location.origin + location.pathname,
-            // Các thông tin này được trigger trong database chép sang bảng profiles
             data: {
-                full_name: form.name.value.trim() || '',
-                phone: form.phone.value.trim() || '',
+                full_name: (form.name?.value || '').trim(),
+                phone: (form.phone?.value || '').trim(),
                 role,
-                school: isStudent ? (form.school.value || '') : '',
-                grade: isStudent ? (form.grade.value || '') : '',
-                class_name: isStudent ? (form.class.value.trim() || '') : ''
+                school: isStudent ? (form.school?.value || '').trim() : '',
+                grade: isStudent ? (form.grade?.value || '').trim() : '',
+                class_name: isStudent ? (form.class?.value || '').trim() : ''
             }
         }
     });
