@@ -245,31 +245,32 @@ async function handleRegister(form, msg) {
         return;
     }
 
-    if (password !== form.confirm.value) {
-        msg.textContent = 'Mật khẩu nhập lại chưa khớp.';
-        return;
-    }
     if (form.password.value !== form.confirm.value) {
         msg.textContent = 'Mật khẩu nhập lại chưa khớp.';
         return;
     }
-
-    const role = form.querySelector('input[name="role"]:checked').value;
+    
+    const roleEl = form.querySelector('input[name="role"]:checked');
+    if (!roleEl) {
+        msg.textContent = 'Vui lòng chọn vai trò của bạn.';
+        return;
+    }
+    const role = roleEl.value;
     const isStudent = role === 'member-student' || role === 'student';
 
     const { data, error } = await db.auth.signUp({
         email: form.email.value.trim(),
-        password: form.password.value,
+        password: password,
         options: {
             emailRedirectTo: location.origin + location.pathname,
             // Các thông tin này được trigger trong database chép sang bảng profiles
             data: {
-                full_name: form.name.value.trim(),
-                phone: form.phone.value.trim(),
+                full_name: form.name.value.trim() || '',
+                phone: form.phone.value.trim() || '',
                 role,
-                school: isStudent ? form.school.value : '',
-                grade: isStudent ? form.grade.value : '',
-                class_name: isStudent ? form.class.value.trim() : ''
+                school: isStudent ? (form.school.value || '') : '',
+                grade: isStudent ? (form.grade.value || '') : '',
+                class_name: isStudent ? (form.class.value.trim() || '') : ''
             }
         }
     });
@@ -283,8 +284,13 @@ async function handleRegister(form, msg) {
     }
     if (!data.session) {
         msg.textContent = 'Đăng ký thành công! Hãy kiểm tra email để xác nhận tài khoản.';
-        form.reset();
-        return;
+        //form.reset();
+        //return;
+    }
+    else {
+        msg.textContent = 'Đăng kí thành công!';
+        //form.reset();
+        //return;
     }
     form.reset();
 }
@@ -294,15 +300,16 @@ document.querySelectorAll('.auth-form').forEach(form => {
         e.preventDefault();
         const msg = form.querySelector('.msg');
         const btn = form.querySelector('button[type="submit"]');
-        msg.textContent = '';
-        btn.disabled = true;
+        if (msg) msg.textContent = '';
+        if (btn) btn.disabled = true;
         try {
             if (form.dataset.form === 'login') await handleLogin(form, msg);
             else await handleRegister(form, msg);
         } catch (err) {
-            msg.textContent = viError(err);
+            console.error('Auth error: ', err);
+            if (msg) msg.textContent = viError(err);
         } finally {
-            btn.disabled = false;
+            if (btn) btn.disabled = false;
         }
     });
 });
